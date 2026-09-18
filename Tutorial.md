@@ -4,17 +4,17 @@ This is a guided walkthrough. Each example is a complete program you can save to
 
 **Contents**
 
-- [[Tutorial#1-hello|1. Hello]]
-- [[Tutorial#2-variables|2. Variables]]
-- [[Tutorial#3-functions|3. Functions]]
-- [[Tutorial#4-branching|4. Branching]]
-- [[Tutorial#5-loops|5. Loops]]
-- [[Tutorial#6-string-interpolation|6. String interpolation]]
-- [[Tutorial#7-classes|7. Classes]]
-- [[Tutorial#8-errors-that-help|8. Errors that help]]
-- [[Tutorial#9-the-standard-library|9. The standard library]]
-- [[Tutorial#10-recursion|10. Recursion]]
-- [[Tutorial#next-steps|Next steps]]
+- [[1. Hello|Tutorial#1-hello]]
+- [[2. Variables|Tutorial#2-variables]]
+- [[3. Functions|Tutorial#3-functions]]
+- [[4. Branching|Tutorial#4-branching]]
+- [[5. Loops|Tutorial#5-loops]]
+- [[6. String interpolation|Tutorial#6-string-interpolation]]
+- [[7. Classes|Tutorial#7-classes]]
+- [[8. Errors that help|Tutorial#8-errors-that-help]]
+- [[9. The standard library|Tutorial#9-the-standard-library]]
+- [[10. Recursion|Tutorial#10-recursion]]
+- [[Next steps|Tutorial#next-steps]]
 
 ## 1. Hello
 
@@ -195,7 +195,7 @@ define function main:
     print(repeat_string("a", 2))
 ```
 
-See the [[Stdlib-Reference|standard library reference]] for all twelve modules.
+See the [[standard library reference|Stdlib-Reference]] for all twelve modules.
 
 ## 10. Recursion
 
@@ -213,6 +213,6 @@ define function main:
 
 ## Next steps
 
-- [[Language-Reference|Language reference]] — the full syntax contract, including exceptions, imports, and operator precedence.
-- [[CLI-Reference|CLI reference]] — `agk run/build/check/test/fmt/repl` and the LSP server.
+- [[Language reference|Language-Reference]] — the full syntax contract, including exceptions, imports, and operator precedence.
+- [[CLI reference|CLI-Reference]] — `agk run/build/check/test/fmt/repl` and the LSP server.
 - Try `agk repl` for an interactive session, or `agk fmt --check` to see if a file matches canonical style.
