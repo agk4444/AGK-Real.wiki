@@ -1,4 +1,4 @@
-**AGK-Real** v0.5.0
+**AGK-Real** v0.6.0
 
 - [[Home]]
 - [[Tutorial]]
