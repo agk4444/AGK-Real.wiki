@@ -1,6 +1,6 @@
 # Standard library
 
-Twelve `.agk` modules ship with the compiler (in `agk/stdlib/`). Import one by name — `import strutils` — and it is compiled and inlined into your program: its functions become directly callable, no install step, no extra files. Every signature below is taken from the real module source, and every example is compile-and-run verified.
+Twenty-seven `.agk` modules ship with the compiler (in `agk/stdlib/`). Import one by name — `import strutils` — and it is compiled and inlined into your program: its functions become directly callable, no install step, no extra files. Every signature below is taken from the real module source, and every example is compile-and-run verified.
 
 **Modules**
 
@@ -16,6 +16,29 @@ Twelve `.agk` modules ship with the compiler (in `agk/stdlib/`). Import one by n
 - [[crypto|Stdlib-Reference#crypto]]
 - [[graphics|Stdlib-Reference#graphics]]
 - [[agent|Stdlib-Reference#agent]]
+- [[mathutils|Stdlib-Reference#mathutils]]
+- [[randutils|Stdlib-Reference#randutils]]
+- [[timeutils|Stdlib-Reference#timeutils]]
+- [[sysutils|Stdlib-Reference#sysutils]]
+- [[pathutils|Stdlib-Reference#pathutils]]
+- [[urlutils|Stdlib-Reference#urlutils]]
+- [[uuidutils|Stdlib-Reference#uuidutils]]
+- [[ziputils|Stdlib-Reference#ziputils]]
+- [[iniutils|Stdlib-Reference#iniutils]]
+- [[htmlutils|Stdlib-Reference#htmlutils]]
+- [[xmlutils|Stdlib-Reference#xmlutils]]
+- [[statutils|Stdlib-Reference#statutils]]
+- [[iterutils|Stdlib-Reference#iterutils]]
+- [[colorutils|Stdlib-Reference#colorutils]]
+- [[logutils|Stdlib-Reference#logutils]]
+- [[transformers|Stdlib-Reference#transformers]]
+- [[tokenizer|Stdlib-Reference#tokenizer]]
+- [[torchutils|Stdlib-Reference#torchutils]]
+- [[datasets|Stdlib-Reference#datasets]]
+- [[embeddings|Stdlib-Reference#embeddings]]
+- [[finetune|Stdlib-Reference#finetune]]
+- [[tensor|Stdlib-Reference#tensor]]
+- [[infer|Stdlib-Reference#infer]]
 - [[Writing your own module|Stdlib-Reference#writing-your-own-module]]
 
 Bigger end-to-end programs live on the [[Library cookbook|Library-Cookbook]] page: a password-hashing CLI, a generative-art PNG, and a tool-using agent with a mocked LLM.
@@ -457,6 +480,523 @@ define function main:
     create result as Object
     set result to react("Say hi", {}, 0, "gpt-4o-mini", "k", "http://llm.test")
     print(result)
+```
+
+## mathutils
+
+Math helpers. **[stable]**
+
+- `pi_value() -> Float` — π
+- `e_value() -> Float` — e
+- `sqrt_of(x as Float) -> Float` — square root (errors on negatives)
+- `floor_of(x as Float) -> Integer`, `ceil_of(x as Float) -> Integer`
+- `round_to(x as Float, n as Integer) -> Float` — round to `n` decimals
+- `sin_of(x)`, `cos_of(x)`, `tan_of(x) -> Float` — radians
+- `ln(x)`, `log10_of(x)`, `log_base(x, base) -> Float`
+- `exp_of(x)`, `power(x, y) -> Float`
+- `gcd_of(a, b as Integer) -> Integer`
+- `factorial_of(n as Integer) -> Integer`
+- `to_radians(deg)`, `to_degrees(rad) -> Float`
+- `is_close(a, b as Float) -> Boolean`
+- `hypot_of(x, y as Float) -> Float` — √(x² + y²)
+
+<!-- verify: id=stdlib-mathutils output="1.4142135623730951\n3\n6\n120\n1024.0\n" -->
+```agk
+import mathutils
+
+define function main:
+    print(sqrt_of(2.0))
+    print(floor_of(3.7))
+    print(gcd_of(12, 18))
+    print(factorial_of(5))
+    print(power(2.0, 10.0))
+```
+
+## randutils
+
+Random numbers. **[stable]**
+
+Call `seed(n)` first for reproducible results.
+
+- `seed(n as Integer)` — seed the generator
+- `randint_between(a, b as Integer) -> Integer` — inclusive on both ends
+- `randfloat() -> Float` — in [0.0, 1.0)
+- `randfloat_between(a, b as Float) -> Float`
+- `choice_of(xs as List)` — one random element (errors on empty lists)
+- `shuffle_list(xs as List) -> List` — shuffled in place, returned
+- `sample_of(xs as List, k as Integer) -> List` — `k` unique elements
+
+<!-- verify: id=stdlib-randutils output="True\n7\n" -->
+```agk
+import randutils
+
+define function main:
+    seed(42)
+    create a as Integer
+    set a to randint_between(1, 100)
+    seed(42)
+    print(randint_between(1, 100) == a)
+    print(choice_of([7]))
+```
+
+## timeutils
+
+Clocks and sleeping. **[stable]**
+
+- `sleep_seconds(s as Float)` — pause the program
+- `epoch_seconds() -> Float` — Unix timestamp
+- `monotonic_seconds() -> Float` — steady clock, good for timing
+- `cpu_seconds() -> Float` — CPU time used by the process
+- `format_epoch(ts as Float) -> String` — `"YYYY-MM-DD HH:MM:SS"`
+
+<!-- verify: id=stdlib-timeutils output="True\nTrue\n" -->
+```agk
+import timeutils
+
+define function main:
+    sleep_seconds(0.0)
+    print(epoch_seconds() > 1000000000.0)
+    print(monotonic_seconds() > 0.0)
+```
+
+## sysutils
+
+Environment, arguments, and platform. **[stable]**
+
+- `getenv(name as String) -> String` — `""` when unset
+- `getenv_or(name, default as String) -> String`
+- `setenv(name, value as String)` — set for this process
+- `argv() -> List` — command-line arguments (not including the program name)
+- `exit_with_code(n as Integer)` — stop the program with an exit code
+- `platform_name() -> String` — e.g. `"Linux"`
+- `python_version() -> String`
+- `cwd() -> String` — current working directory
+- `home_dir() -> String`
+- `path_sep() -> String` — `"/"` on POSIX, `"\\"` on Windows
+
+<!-- verify: id=stdlib-sysutils output="hi\nfallback\nTrue\n" -->
+```agk
+import sysutils
+
+define function main:
+    setenv("AGK_DEMO_VAR", "hi")
+    print(getenv("AGK_DEMO_VAR"))
+    print(getenv_or("AGK_NOPE_VAR", "fallback"))
+    print(platform_name() != "")
+```
+
+## pathutils
+
+File path manipulation (no disk access). **[stable]**
+
+- `join_path(a, b as String) -> String`
+- `base_name(p as String) -> String` — last component
+- `dir_name(p as String) -> String` — everything but the last component
+- `abs_path(p as String) -> String`
+- `norm_path(p as String) -> String` — collapse `.`, `..`, doubled separators
+- `file_extension(p as String) -> String` — e.g. `".gz"`
+- `file_stem(p as String) -> String` — basename without extension
+- `is_abs_path(p as String) -> Boolean`
+
+<!-- verify: id=stdlib-pathutils output="docs/guide.md\nreport.csv\n.gz\nreport\na/b/c\n" -->
+```agk
+import pathutils
+
+define function main:
+    print(join_path("docs", "guide.md"))
+    print(base_name("/tmp/x/report.csv"))
+    print(file_extension("archive.tar.gz"))
+    print(file_stem("/tmp/x/report.csv"))
+    print(norm_path("a//b/./c"))
+```
+
+## urlutils
+
+URL encoding and splitting. **[stable]**
+
+- `url_encode(s as String) -> String` — percent-encode, e.g. for query values
+- `url_decode(s as String) -> String`
+- `url_join(base, url as String) -> String` — resolve a relative URL
+- `url_parts(s as String) -> List` — `[scheme, host, path, query]`
+- `url_scheme(s as String) -> String`
+- `url_host(s as String) -> String`
+
+<!-- verify: id=stdlib-urlutils output="hello%20world%21\na b\nexample.com:8080\n" -->
+```agk
+import urlutils
+
+define function main:
+    print(url_encode("hello world!"))
+    print(url_decode("a%20b"))
+    print(url_host("https://example.com:8080/p"))
+```
+
+## uuidutils
+
+Universally unique identifiers. **[stable]**
+
+- `uuid4_hex() -> String` — 32 random hex digits
+- `uuid4_str() -> String` — canonical `"8-4-4-4-12"` form
+- `uuid1_hex() -> String` — time-based, 32 hex digits
+
+<!-- verify: id=stdlib-uuidutils output="True\nTrue\n" -->
+```agk
+import uuidutils
+
+define function main:
+    print(len(uuid4_hex()) == 32)
+    print(len(uuid4_str()) == 36)
+```
+
+## ziputils
+
+Compression and zip archives. **[stable]**
+
+`gzip_compress` returns hex text so compressed bytes travel as an AGK `String`.
+
+- `gzip_compress(s as String) -> String`
+- `gzip_decompress(h as String) -> String`
+- `zip_create(zip_path as String, files as List)` — archive files by path
+- `zip_list(zip_path as String) -> List` — names in the archive
+- `zip_read_text(zip_path, name as String) -> String`
+
+<!-- verify: id=stdlib-ziputils output="hello, agk!\n" -->
+```agk
+import ziputils
+
+define function main:
+    create h as String
+    set h to gzip_compress("hello, agk!")
+    print(gzip_decompress(h))
+```
+
+## iniutils
+
+Classic INI config files (`[section]` / `key = value`). **[stable]**
+
+- `ini_get(path, section, key as String) -> String` — `""` when missing
+- `ini_get_or(path, section, key, default as String) -> String`
+- `ini_has(path, section, key as String) -> Boolean`
+- `ini_has_section(path, section as String) -> Boolean`
+- `ini_sections(path as String) -> List`
+- `ini_keys(path, section as String) -> List`
+
+<!-- verify: id=stdlib-iniutils output="example.com\nTrue\n['server']\n" -->
+```agk
+import fileutils
+import iniutils
+
+define function main:
+    write_text("app.ini", "[server]\nhost = example.com\nport = 8080\n")
+    print(ini_get("app.ini", "server", "host"))
+    print(ini_has("app.ini", "server", "port"))
+    print(ini_sections("app.ini"))
+```
+
+## htmlutils
+
+HTML escaping. **[stable]**
+
+- `html_escape(s as String) -> String` — `&`, `<`, `>`, quotes
+- `html_unescape(s as String) -> String`
+
+<!-- verify: id=stdlib-htmlutils output="&lt;b&gt;hi &amp; bye&lt;/b&gt;\n<3\n" -->
+```agk
+import htmlutils
+
+define function main:
+    print(html_escape("<b>hi & bye</b>"))
+    print(html_unescape("&lt;3"))
+```
+
+## xmlutils
+
+Tag lookup for small XML documents. **[stable]**
+
+- `xml_root_tag(xml_text as String) -> String`
+- `xml_find_texts(xml_text, tag as String) -> List` — text of every `<tag>`
+- `xml_find_attr(xml_text, tag, attr as String) -> String` — first match's attribute, `""` when absent
+
+<!-- verify: id=stdlib-xmlutils output="catalog\n['one', 'two']\n" -->
+```agk
+import xmlutils
+
+define function main:
+    create doc as String
+    set doc to "<catalog><item>one</item><item>two</item></catalog>"
+    print(xml_root_tag(doc))
+    print(xml_find_texts(doc, "item"))
+```
+
+## statutils
+
+Descriptive statistics over lists of numbers. **[stable]**
+
+- `mean_of(xs as List) -> Float`
+- `median_of(xs as List) -> Float`
+- `stdev_of(xs as List) -> Float` — sample standard deviation
+- `variance_of(xs as List) -> Float` — sample variance
+- `mode_of(xs as List)` — most common value
+- `min_max_of(xs as List) -> List` — `[min, max]`
+
+<!-- verify: id=stdlib-statutils output="2.5\n2.5\n2\n" -->
+```agk
+import statutils
+
+define function main:
+    print(mean_of([1, 2, 3, 4]))
+    print(median_of([1, 2, 3, 4]))
+    print(mode_of([1, 2, 2, 3]))
+```
+
+## iterutils
+
+Iteration helpers, written in pure AGK. **[stable]**
+
+- `chunked(xs as List, n as Integer) -> List` — split into groups of `n`
+- `flatten(xss as List) -> List` — one level
+- `unique(xs as List) -> List` — deduplicate, order kept
+- `pairwise(xs as List) -> List` — `[[a, b], [b, c], ...]`
+- `zip_lists(a, b as List) -> List` — pairs, stops at the shorter list
+
+<!-- verify: id=stdlib-iterutils output="[[1, 2], [3, 4], [5]]\n[1, 2, 3]\n[[1, 2], [2, 3]]\n" -->
+```agk
+import iterutils
+
+define function main:
+    print(chunked([1, 2, 3, 4, 5], 2))
+    print(unique([1, 2, 1, 3, 2]))
+    print(pairwise([1, 2, 3]))
+```
+
+## colorutils
+
+ANSI terminal colors for CLI output. **[stable]**
+
+Colors only render on ANSI-capable terminals; `strip_ansi` removes them again.
+
+- `red(s)`, `green(s)`, `yellow(s)`, `blue(s)`, `magenta(s)`, `cyan(s)`, `bold(s) -> String`
+- `strip_ansi(s as String) -> String`
+
+<!-- verify: id=stdlib-colorutils output="hello\nTrue\n" -->
+```agk
+import colorutils
+
+define function main:
+    print(strip_ansi(red("hello")))
+    print(red("hi") != "hi")
+```
+
+## logutils
+
+Timestamped log lines appended to a file. **[stable]**
+
+- `log_line(path, level, message as String)`
+- `log_debug(path, message)`, `log_info(path, message)`, `log_warn(path, message)`, `log_error(path, message)`
+
+<!-- verify: id=stdlib-logutils output="True\n" -->
+```agk
+import fileutils
+import logutils
+import regexutils
+
+define function main:
+    log_info("app.log", "started")
+    create text as String
+    set text to read_text("app.log")
+    print(regex_match("INFO: started", text))
+```
+
+## transformers
+
+HuggingFace transformers: text generation, classification, summarization, translation, fill-mask, question answering, zero-shot classification, embeddings, tokenization and model downloading. Requires `pip install transformers torch` (some tokenizers also need `pip install sentencepiece`). Importing this module never requires the packages — each function raises a clear `pip install ...` error only when its backend is missing. **[experimental]**
+
+- `tf_generate(model as String, prompt as String, max_new_tokens as Integer = 20, temperature as Float = 0.0)` — greedy (`temperature 0.0`) or sampled generation. Runs as an explicit tokenize → forward → pick-next loop because AGK cannot pass keyword arguments to Python calls.
+- `tf_generate_pipeline(model, prompt)` — one-shot `text-generation` pipeline with library defaults
+- `tf_classify(model, text)` — sentiment pipeline, returns `{"label", "score"}`
+- `tf_summarize(model, text)`, `tf_translate(model, text)` — pipelines, return the text
+- `tf_fill_mask(model, text)` — top `token_str` for `[MASK]`
+- `tf_answer(model, question, context)` — question-answering pipeline
+- `tf_zero_shot(model, text, labels as List)` — top label
+- `tf_embed(model, text)` — feature-extraction pipeline, mean-pooled to one vector
+- `tf_encode(model, text)` / `tf_decode(model, ids)` — tokenizer round-trip
+- `tf_download(model)` — `snapshot_download`, returns the local path
+
+<!-- verify: id=stdlib-transformers-missing error="pip install transformers" -->
+```agk
+import transformers
+
+define function main:
+    print(tf_encode("gpt2", "hi"))
+```
+
+## tokenizer
+
+Token counting, truncation and chunking for LLM prompts. The `tok_estimate` heuristic needs nothing; the `tok_*` functions need `pip install transformers`; the `tok_tiktoken_*` functions need `pip install tiktoken`. **[experimental]**
+
+- `tok_estimate(text)` — dependency-free estimate: `len(text)/4 + 1`
+- `tok_count(model, text)` — exact count with a HuggingFace tokenizer
+- `tok_encode(model, text)` / `tok_decode(model, ids)`
+- `tok_truncate(model, text, max_tokens)` — cut to a token budget, decode back
+- `tok_chunks(model, text, max_tokens)` — split on blank lines, greedily pack paragraphs into token-budget chunks
+- `tok_tiktoken_encode/decode/count(encoding_name, ...)` — OpenAI encodings like `"cl100k_base"`
+
+<!-- verify: id=stdlib-tokenizer-estimate output="3\n" -->
+```agk
+import tokenizer
+
+define function main:
+    print(tok_estimate("hello world"))
+```
+
+<!-- verify: id=stdlib-tokenizer-missing error="pip install transformers" -->
+```agk
+import tokenizer
+
+define function main:
+    print(tok_count("gpt2", "hi"))
+```
+
+## torchutils
+
+PyTorch tensor creation, math, softmax/argmax, seeding and save/load. Requires `pip install torch`. **[experimental]**
+
+- `torch_version()`, `torch_cuda_available()`, `torch_device()` — `"cuda"` or `"cpu"`
+- `torch_seed(seed)`, `torch_tensor(data)`, `torch_zeros(shape)`, `torch_ones(shape)`, `torch_rand(shape)`
+- `torch_shape(t)`, `torch_to_list(t)`
+- `torch_add/sub/mul(a, b)`, `torch_matmul(a, b)`, `torch_softmax(t, dim)`, `torch_argmax(t)`, `torch_sum(t)`, `torch_mean(t)`, `torch_norm(t)`
+- `torch_save(t, path)`, `torch_load(path)`
+
+<!-- verify: id=stdlib-torchutils-missing error="pip install torch" -->
+```agk
+import torchutils
+
+define function main:
+    print(torch_version())
+```
+
+## datasets
+
+HuggingFace datasets: load, inspect, slice, shuffle, split, build, save and reload. Requires `pip install datasets`. **[experimental]**
+
+- `ds_load(name, split = "train")`, `ds_load_config(name, config, split = "train")`
+- `ds_len(ds)`, `ds_row(ds, i)`, `ds_column(ds, name)`, `ds_column_names(ds)`
+- `ds_select(ds, indices)`, `ds_take(ds, n)`, `ds_skip(ds, n)`, `ds_shuffle(ds, seed = 42)`
+- `ds_split(ds, test_fraction = 0.2, seed = 42)` — returns `[train, test]`
+- `ds_from_records(records)`, `ds_to_records(ds)`
+- `ds_save(ds, path)`, `ds_load_disk(path)`
+
+<!-- verify: id=stdlib-datasets-missing error="pip install datasets" -->
+```agk
+import datasets
+
+define function main:
+    print(ds_len(ds_load("squad")))
+```
+
+## embeddings
+
+Sentence embeddings via `sentence-transformers`, plus dependency-free cosine similarity and semantic search. Requires `pip install sentence-transformers` for the encode functions; `emb_cosine` always works. **[experimental]**
+
+- `emb_encode(model, texts as List)` — list of vectors
+- `emb_encode_one(model, text)` — one vector
+- `emb_cosine(a, b)` — pure AGK, no dependencies
+- `emb_search(model, query, corpus as List)` — `[[index, score], ...]` best-first
+
+<!-- verify: id=stdlib-embeddings-cosine output="1.0\n0.0\n" -->
+```agk
+import embeddings
+
+define function main:
+    print(emb_cosine([1.0, 0.0], [1.0, 0.0]))
+    print(emb_cosine([1.0, 0.0], [0.0, 1.0]))
+```
+
+<!-- verify: id=stdlib-embeddings-missing error="pip install sentence-transformers" -->
+```agk
+import embeddings
+
+define function main:
+    print(emb_encode("all-MiniLM-L6-v2", ["hi"]))
+```
+
+## finetune
+
+LoRA fine-tuning of causal language models via `peft` + `transformers` + `datasets`. Requires `pip install torch transformers datasets peft`. Because AGK cannot pass keyword arguments, `ft_lora_train` uses `TrainingArguments(output_dir)` library defaults (3 epochs, lr 5e-5, batch size 8, no eval split) and builds `LoraConfig` positionally as `(r=8, target_modules, lora_alpha=16)`. **[experimental]**
+
+- `ft_prepare_lm(model, texts as List, max_length as Integer = 256)` — tokenize, truncate, pad (with the eos id) and build attention masks; returns `[{"input_ids", "attention_mask", "labels"}]`
+- `ft_lora_train(model, records, output_dir, target_modules as List)` — trains and saves the adapter; pass `["q_proj", "v_proj"]` for LLaMA/Mistral-style models
+- `ft_merge_lora(base_model, adapter_dir, output_dir)` — merge the adapter back into the base model and save
+- `ft_generate_adapter(base_model, adapter_dir, prompt, max_new_tokens as Integer = 20, temperature as Float = 0.0)` — generate with the adapter loaded
+
+<!-- verify: id=stdlib-finetune-missing error="pip install transformers" -->
+```agk
+import finetune
+
+define function main:
+    print(ft_prepare_lm("gpt2", ["hi"]))
+```
+
+## tensor
+
+NumPy-backed n-dimensional array primitives for neural network inference: creation, shapes, matrix multiplication, elementwise math, softmax, RMSNorm, SiLU/sigmoid, row selection, stacking, seeded random sampling and `.npz` weight loading. Everything is float32. Requires `pip install numpy`; importing this module never requires it — each function raises a clear `pip install numpy` error only when called without the backend. **[experimental]**
+
+- `tensor_zeros(shape)`, `tensor_ones(shape)`, `tensor_randn(shape, seed)`, `tensor_from_list(xs)` / `tensor_to_list(t)` — create and convert
+- `tensor_shape(t)`, `tensor_numel(t)`, `tensor_reshape(t, shape)`, `tensor_transpose(t)` — shapes
+- `tensor_matmul(a, b)`, `tensor_add/sub/mul/div(a, b)`, `tensor_neg/exp/sqrt/sigmoid/silu(t)` — math
+- `tensor_sum(t)`, `tensor_sum_axis(t, axis)`, `tensor_max(t)`, `tensor_argmax(t)` — reductions
+- `tensor_take(t, idx, axis)`, `tensor_take1(t, i, axis)` — select one row (or several)
+- `tensor_stack(xs)` — stack a List of 1-D tensors into rows
+- `tensor_softmax_1d(t)`, `tensor_softmax_rows(t)` — numerically stable softmax
+- `tensor_rmsnorm(x, weight, eps)` — `x / sqrt(mean(x^2) + eps) * weight`
+- `tensor_max_abs_diff(a, b)` — largest elementwise difference, for testing
+- `tensor_seed(seed)`, `tensor_random_choice(n, probs)` — reproducible sampling
+- `tensor_load_npz(path)`, `tensor_npz_names(npz)`, `tensor_npz_get(npz, name)` — weight files
+
+<!-- verify: id=stdlib-tensor-matmul output="[[19.0, 22.0], [43.0, 50.0]]\n" -->
+```agk
+import tensor
+
+define function main:
+    create a as Object
+    set a to tensor_from_list([[1.0, 2.0], [3.0, 4.0]])
+    create b as Object
+    set b to tensor_from_list([[5.0, 6.0], [7.0, 8.0]])
+    print(tensor_to_list(tensor_matmul(a, b)))
+```
+
+## infer
+
+A real transformer inference engine in AGK: a Llama-style decoder (RMSNorm, RoPE, SwiGLU MLP) with a proper per-head KV-cache, greedy / temperature sampling and a character-level tokenizer. AGK orchestrates every step of the forward pass; the `tensor` module (NumPy) does the arithmetic. Requires `pip install numpy`. **[experimental]**
+
+Weight convention: every matrix is stored `(in_features, out_features)` and activations are row vectors, so a projection is `x @ w`.
+
+- `infer_random_model(config, seed)` — a small random model for experiments; `config` is `[n_layer, n_head, n_embd, head_dim, ffn_hidden, block_size, vocab_size]`
+- `infer_load_model(path)` — load a `.npz` saved in the `infer` layout (see `examples/tinyshakespeare/train.py`)
+- `infer_encode(model, text)` / `infer_decode(model, ids)` — character tokenizer round-trip
+- `infer_step(model, caches, tok_id, pos)` — one cached forward step, returns logits
+- `infer_new_caches(model)` — fresh per-head KV-cache
+- `infer_forward_logits(model, ids)` — logits for the last token of a prompt
+- `infer_sample(logits, temperature)` — argmax at `0.0`, sampled otherwise
+- `infer_generate(model, prompt, max_new_tokens, temperature)` — generate text
+
+<!-- verify: id=stdlib-infer-generate output="bead\nfffffg\n" -->
+```agk
+import infer
+
+define function main:
+    create model as List
+    set model to infer_random_model([1, 2, 8, 4, 16, 16, 10], 7)
+    print(infer_decode(model, infer_encode(model, "bead")))
+    print(infer_generate(model, "ab", 6, 0.0))
+```
+
+The cached incremental engine is verified against an independent full-sequence NumPy reference: identical weights produce identical logits (see `tests/test_stdlib7.py`). A trained demo lives in `examples/tinyshakespeare/` — train a tiny Shakespeare model, then talk to it from AGK:
+
+```shell
+cd examples/tinyshakespeare
+python train.py --steps 2500   # needs pip install torch numpy
+agk run demo.agk
 ```
 
 ## Writing your own module
